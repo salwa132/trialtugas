@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Tempat Rekreasi Anak di Jakarta</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #fce4ec 50%, #e1bee7 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #90caf9, #f48fb1);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            text-align: center;
+            margin-bottom: 25px;
+            border: 6px solid rgba(255,255,255,0.9);
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: white;
+            font-size: 2.8em;
+            text-shadow: 3px 3px 8px rgba(0,0,0,0.2);
+            margin-bottom: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #fff;
+            font-size: 1.3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.15);
+        }
+
+        #map {
+            height: 650px;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            border: 7px solid white;
+            z-index: 1;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #bbdefb, #f8bbd0);
+            padding: 25px;
+            border-radius: 25px;
+            margin-top: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border: 5px solid rgba(255,255,255,0.9);
+            animation: slideUp 1s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .info-panel h2 {
+            color: #1565c0;
+            margin-bottom: 18px;
+            font-size: 2em;
+            text-align: center;
+        }
+
+        .legend {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: linear-gradient(90deg, #e3f2fd, #fce4ec);
+            border-radius: 15px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .legend-symbol {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            border: 3px solid white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .symbol-taman { background: linear-gradient(135deg, #81c784, #66bb6a); }
+        .symbol-wahana { background: linear-gradient(135deg, #64b5f6, #42a5f5); }
+        .symbol-edukasi { background: linear-gradient(135deg, #ffb74d, #ffa726); }
+        .symbol-indoor { background: linear-gradient(135deg, #f48fb1, #ec407a); }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 20px;
+            padding: 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            border: 4px solid white;
+            overflow: hidden;
+        }
+
+        .leaflet-popup-content {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            width: 340px !important;
+        }
+
+        .popup-header {
+            background: linear-gradient(135deg, #90caf9, #f48fb1);
+            padding: 20px;
+            color: white;
+        }
+
+        .popup-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .popup-category {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            background: rgba(255,255,255,0.3);
+            backdrop-filter: blur(10px);
+            font-weight: bold;
+        }
+
+        .popup-body {
+            padding: 20px;
+            background: white;
+        }
+
+        .popup-desc {
+            font-size: 1em;
+            line-height: 1.7;
+            color: #424242;
+            margin-bottom: 15px;
+        }
+
+        .popup-info {
+            background: linear-gradient(135deg, #e3f2fd, #fce4ec);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.95em;
+            color: #424242;
+        }
+
+        .popup-info strong {
+            color: #1565c0;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            padding: 25px;
+            background: linear-gradient(135deg, #90caf9, #f48fb1);
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.4em;
+            border: 5px solid rgba(255,255,255,0.9);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .leaflet-popup-tip {
+            background: white;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            border: 4px solid transparent;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #90caf9, #f48fb1) border-box;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #1565c0, #ec407a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1em;
+            margin-top: 5px;
+        }
+
+        /* Custom marker with symbols */
+        .custom-marker {
+            background: none;
+            border: none;
+        }
+
+        .marker-container {
+            position: relative;
+            width: 50px;
+            height: 50px;
+        }
+
+        .marker-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .marker-circle::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 10px solid inherit;
+            filter: drop-shadow(0 3px 3px rgba(0,0,0,0.2));
+        }
+
+        .marker-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎈 Peta Tempat Rekreasi Anak di Jakarta 🎨</h1>
+            <p class="subtitle">Jelajahi Tempat Bermain & Belajar Seru untuk Si Kecil!</p>
+        </header>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-number">15</div>
+                <div class="stat-label">Tempat Rekreasi</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">4</div>
+                <div class="stat-label">Kategori</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Ramah Anak</div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+
+        <div class="info-panel">
+            <h2>📍 Kategori Tempat Rekreasi</h2>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-symbol symbol-taman">🌳</div>
+                    <span><strong>Taman & Ruang Terbuka</strong><br>Tempat bermain outdoor dengan udara segar dan pemandangan hijau</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-symbol symbol-wahana">💧</div>
+                    <span><strong>Taman Hiburan & Wahana Air</strong><br>Permainan seru dan wahana air yang menyegarkan</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-symbol symbol-edukasi">📚</div>
+                    <span><strong>Edukasi & Museum</strong><br>Belajar sambil bermain dengan cara yang menyenangkan</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-symbol symbol-indoor">🏠</div>
+                    <span><strong>Playground Indoor</strong><br>Main seru di dalam ruangan ber-AC yang nyaman</span>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            🎪 Rekreasi Anak Jakarta 🎪
+        </footer>
+    </div>
+
+    <script>
+        const map = L.map('map').setView([-6.2088, 106.8456], 11);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        }).addTo(map);
+
+        const tempatRekreasi = [
+            {
+                nama: "Taman Mini Indonesia Indah (TMII)",
+                kategori: "Edukasi & Museum",
+                lat: -6.3025,
+                lng: 106.8954,
+                deskripsi: "Taman rekreasi dengan miniatur berbagai bangunan tradisional dari seluruh Indonesia. Anak-anak bisa belajar budaya Nusantara sambil bermain, menikmati anjungan daerah, museum, dan berbagai wahana edukatif.",
+                fasilitas: "Museum Indonesia, Teater IMAX, Keong Emas, Taman Burung, Playground, Kolam, Kereta Gantung, Istana Anak",
+                simbol: "📚",
+                color: "#ffb74d"
+            },
+            {
+                nama: "Kidzania Jakarta",
+                kategori: "Playground Indoor",
+                lat: -6.2254,
+                lng: 106.8223,
+                deskripsi: "Kota mini interaktif dimana anak-anak bisa bermain peran berbagai profesi seperti dokter, pilot, chef, pemadam kebakaran, dan masih banyak lagi. Sangat edukatif untuk mengembangkan imajinasi dan keterampilan sosial anak!",
+                fasilitas: "85+ aktivitas profesi, Ruangan ber-AC, Food court, Area orang tua menunggu, Souvenir shop, Cafe",
+                simbol: "🏠",
+                color: "#f48fb1"
+            },
+            {
+                nama: "Dufan Ancol",
+                kategori: "Taman Hiburan",
+                lat: -6.1223,
+                lng: 106.8418,
+                deskripsi: "Taman hiburan terbesar di Jakarta dengan berbagai wahana seru untuk anak-anak dari segala usia. Dari wahana untuk balita hingga remaja, semua ada! Ada roller coaster, istana boneka, bianglala, dan masih banyak lagi.",
+                fasilitas: "40+ Wahana permainan, Roller coaster, Istana boneka, Halilintar, Kicir-kicir, Bianglala, Food court, Area foto",
+                simbol: "💧",
+                color: "#64b5f6"
+            },
+            {
+                nama: "Ocean Dream Samudra",
+                kategori: "Edukasi & Museum",
+                lat: -6.1203,
+                lng: 106.8428,
+                deskripsi: "Taman rekreasi bertema kehidupan laut dengan pertunjukan lumba-lumba yang menggemaskan, singa laut yang lucu, dan akuarium raksasa dengan berbagai ikan tropis yang indah dan menakjubkan.",
+                fasilitas: "Pertunjukan lumba-lumba, Pertunjukan singa laut, Akuarium raksasa, Underwater theater, Cinema 4D, Waterpark mini",
+                simbol: "📚",
+                color: "#ffb74d"
+            },
+            {
+                nama: "Kebun Binatang Ragunan",
+                kategori: "Taman & Ruang Terbuka",
+                lat: -6.3108,
+                lng: 106.8201,
+                deskripsi: "Kebun binatang dengan koleksi satwa lengkap dari berbagai belahan dunia. Tempat favorit anak-anak untuk mengenal berbagai hewan seperti gajah, harimau, jerapah, komodo, dan berbagai primata lucu.",
+                fasilitas: "400+ spesies hewan, Playground anak, Area piknik luas, Pusat Primata Schmutzer, Taman Satwa Anak, Danau, Food court",
+                simbol: "🌳",
+                color: "#81c784"
+            },
+            {
+                nama: "Planetarium Jakarta",
+                kategori: "Edukasi & Museum",
+                lat: -6.1932,
+                lng: 106.8233,
+                deskripsi: "Tempat belajar astronomi dan melihat pertunjukan bintang-bintang yang memukau di langit-langit dome. Sempurna untuk anak yang suka sains dan ingin tahu tentang planet, bintang, galaksi, dan misteri luar angkasa!",
+                fasilitas: "Teater bintang 360°, Pameran ruang angkasa, Workshop astronomi untuk anak, Teleskop, Perpustakaan sains",
+                simbol: "📚",
+                color: "#ffb74d"
+            },
+            {
+                nama: "Museum Layang-layang",
+                kategori: "Edukasi & Museum",
+                lat: -6.2165,
+                lng: 106.7874,
+                deskripsi: "Museum unik dengan koleksi layang-layang dari berbagai daerah di Indonesia dan berbagai negara di dunia. Anak bisa belajar sejarah layang-layang, membuat layang-layang sendiri, dan menerbangkannya di area terbuka!",
+                fasilitas: "Workshop membuat layang-layang, Koleksi 600+ layang-layang tradisional, Area menerbangkan layang-layang, Galeri seni",
+                simbol: "📚",
+                color: "#ffb74d"
+            },
+            {
+                nama: "Waterbom Jakarta",
+                kategori: "Taman Hiburan",
+                lat: -6.1816,
+                lng: 106.8139,
+                deskripsi: "Taman air dengan berbagai seluncuran air yang seru dan menegangkan serta kolam renang untuk anak. Sangat menyenangkan untuk bermain air di hari yang panas bersama keluarga dan teman-teman!",
+                fasilitas: "15+ water slides, Kolam anak dangkal, Lazy river santai, Kolam ombak, Cabana pribadi, Food court, Locker",
+                simbol: "💧",
+                color: "#64b5f6"
+            },
+            {
+                nama: "Taman Menteng",
+                kategori: "Taman & Ruang Terbuka",
+                lat: -6.1947,
+                lng: 106.8338,
+                deskripsi: "Taman kota yang ramah anak dengan playground modern yang aman dan area bermain yang nyaman. Cocok untuk jogging pagi, bersepeda, bermain, atau piknik bersama keluarga di akhir pekan sambil menikmati udara segar.",
+                fasilitas: "Playground modern, Jogging track, Area piknik besar, Skateboard area, Amphiteater outdoor, Wifi gratis",
+                simbol: "🌳",
+                color: "#81c784"
+            },
+            {
+                nama: "Bounce Indonesia",
+                kategori: "Playground Indoor",
+                lat: -6.2615,
+                lng: 106.7832,
+                deskripsi: "Taman trampolin indoor terbesar di Indonesia dengan berbagai zona permainan. Anak-anak bisa melompat sepuasnya dengan aman di berbagai area trampolin yang menyenangkan, menyehatkan, dan penuh tantangan!",
+                fasilitas: "Trampoline park, Dodgeball arena, Basketball slam dunk, Foam pit, Ninja warrior course, Cafe, Kids party room",
+                simbol: "🏠",
+                color: "#f48fb1"
+            },
+            {
+                nama: "Taman Spathodea",
+                kategori: "Taman & Ruang Terbuka",
+                lat: -6.2308,
+                lng: 106.8047,
+                deskripsi: "Taman dengan suasana hijau, asri, dan sejuk di tengah kota Jakarta. Cocok untuk piknik keluarga, bermain outdoor bersama teman-teman, berolahraga, dan menikmati udara segar sambil bersantai.",
+                fasilitas: "Playground lengkap, Gazebo untuk bersantai, Area olahraga, Jogging track, Food court, Spot foto instagramable",
+                simbol: "🌳",
+                color: "#81c784"
+            },
+            {
+                nama: "Scientia Square Park",
+                kategori: "Taman & Ruang Terbuka",
+                lat: -6.2276,
+                lng: 106.6137,
+                deskripsi: "Taman modern dengan berbagai fasilitas bermain dan belajar untuk anak-anak. Ada science center yang interaktif dimana anak bisa melakukan eksperimen sains yang menarik dan mengedukasi dengan metode hands-on!",
+                fasilitas: "Science center interaktif, Playground modern, Splash pad, Amphitheater, Skate park, Food stalls, Event space",
+                simbol: "🌳",
+                color: "#81c784"
+            },
+            {
+                nama: "SnowBay Waterpark",
+                kategori: "Taman Hiburan",
+                lat: -6.1249,
+                lng: 106.8441,
+                deskripsi: "Waterpark dengan konsep pegunungan salju yang unik dan menarik. Ada kolam ombak spektakuler dengan ombak besar dan berbagai wahana air yang seru untuk semua umur dari anak-anak hingga dewasa!",
+                fasilitas: "Kolam ombak raksasa, Lazy river panjang, Multiple water slides, Kolam anak, Cabana VIP, Restaurant, Locker room",
+                simbol: "💧",
+                color: "#64b5f6"
+            },
+            {
+                nama: "Houbii Urban Adventure",
+                kategori: "Playground Indoor",
+                lat: -6.1756,
+                lng: 106.8227,
+                deskripsi: "Playground indoor dengan konsep petualangan urban yang menantang dan seru. Anak bisa panjat tebing, flying fox, bermain trampolin, dan melewati berbagai rintangan ninja warrior dalam satu tempat yang aman!",
+                fasilitas: "Climbing wall tinggi, Flying fox, Trampoline zone, Obstacle course, Ninja warrior track, Cafe nyaman, Party room",
+                simbol: "🏠",
+                color: "#f48fb1"
+            },
+            {
+                nama: "Museum MACAN",
+                kategori: "Edukasi & Museum",
+                lat: -6.1787,
+                lng: 106.7906,
+                deskripsi: "Museum seni modern dan kontemporer dengan program khusus untuk anak-anak. Belajar tentang seni dengan cara yang menyenangkan melalui pameran interaktif, workshop kreatif, dan aktivitas seni yang mengasah kreativitas!",
+                fasilitas: "Galeri seni modern, Workshop anak rutin, Interactive art installation, Kids creative program, Library, Cafe artistik",
+                simbol: "📚",
+                color: "#ffb74d"
+            }
+        ];
+
+        function createSymbolMarker(simbol, color) {
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `
+                    <div class="marker-container">
+                        <div class="marker-circle" style="background: ${color};">
+                            ${simbol}
+                        </div>
+                    </div>
+                `,
+                iconSize: [50, 60],
+                iconAnchor: [25, 55],
+                popupAnchor: [0, -55]
+            });
+        }
+
+        tempatRekreasi.forEach((tempat, index) => {
+            const marker = L.marker([tempat.lat, tempat.lng], {
+                icon: createSymbolMarker(tempat.simbol, tempat.color)
+            }).addTo(map);
+
+            const popupContent = `
+                <div class="popup-header">
+                    <div class="popup-title">${tempat.nama}</div>
+                    <div class="popup-category">
+                        ${tempat.simbol} ${tempat.kategori}
+                    </div>
+                </div>
+                <div class="popup-body">
+                    <div class="popup-desc">${tempat.deskripsi}</div>
+                    <div class="popup-info">
+                        <strong>🎯 Fasilitas Lengkap:</strong>
+                        ${tempat.fasilitas}
+                    </div>
+                </div>
+            `;
+
+            marker.bindPopup(popupContent, {
+                maxWidth: 340,
+                className: 'custom-popup'
+            });
+
+            marker.on('mouseover', function() {
+                this.openPopup();
+            });
+
+            setTimeout(() => {
+                marker.bindTooltip(tempat.nama, {
+                    permanent: false,
+                    direction: 'top',
+                    offset: [0, -55],
+                    className: 'custom-tooltip'
+                });
+            }, index * 100);
+        });
+
+        L.control.scale({
+            imperial: false,
+            metric: true,
+            position: 'bottomleft'
+        }).addTo(map);
+
+        const infoBox = L.control({position: 'topright'});
+        infoBox.onAdd = function(map) {
+            const div = L.DomUtil.create('div', 'info-box');
+            div.innerHTML = `
+                <div style="
+                    background: white;
+                    padding: 15px 20px;
+                    border-radius: 15px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                    border: 3px solid #90caf9;
+                ">
+                    <h4 style="margin: 0 0 10px 0; color: #1565c0; font-size: 1.1em;">
+                        <i class="fas fa-map-marked-alt"></i> Total Lokasi
+                    </h4>
+                    <p style="margin: 0; font-size: 28px; font-weight: bold; color: #ec407a;">
+                        ${tempatRekreasi.length} Tempat
+                    </p>
+                </div>
+            `;
+            return div;
+        };
+        infoBox.addTo(map);
+    </script>
+</body>
+</html>
